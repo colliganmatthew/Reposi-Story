@@ -16,16 +16,29 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
 export class InputHandler {
   constructor() {
-    /** @type {Set<string>} */
+    /** @type {Set<string>} Currently held keys. */
     this._held = new Set();
+
+    /**
+     * Keys pressed since the last call to flushJustPressed().
+     * Used for single-fire actions (interact, advance dialogue)
+     * that should not repeat while the key is held.
+     * @type {Set<string>}
+     */
+    this._justPressed = new Set();
 
     this._onKeyDown = (e) => {
       if (SCROLL_KEYS.has(e.key)) e.preventDefault();
+      if (!this._held.has(e.key)) {
+        // Only register as "just pressed" on the initial keydown,
+        // not on the browser's key-repeat events.
+        this._justPressed.add(e.key);
+      }
       this._held.add(e.key);
     };
 
     this._onKeyUp   = (e) => this._held.delete(e.key);
-    this._onBlur    = ()  => this._held.clear();
+    this._onBlur    = ()  => { this._held.clear(); this._justPressed.clear(); };
 
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup',   this._onKeyUp);
@@ -33,10 +46,9 @@ export class InputHandler {
   }
 
   /**
+   * getDirection()
    * Returns the current movement direction as raw axis values.
    * Both x and y are integers in { -1, 0, 1 }.
-   * Diagonal (e.g. right+down) returns { x: 1, y: 1 } — unnormalised.
-   * Player.update() normalises the vector before applying speed.
    *
    * @returns {{ x: number, y: number }}
    */
@@ -51,8 +63,36 @@ export class InputHandler {
   }
 
   /**
-   * Call this when the game is being torn down to avoid memory leaks.
-   * (Useful later when adding a menu/game-over screen that rebuilds Game.)
+   * wasJustPressed(key)
+   *
+   * Returns true if the given key was pressed this frame (initial press only,
+   * not held). Automatically consumed — returns false on subsequent frames
+   * until the key is released and pressed again.
+   *
+   * Use this for single-fire actions: interacting with NPCs, advancing
+   * dialogue, etc. Do NOT use getDirection() for these — it fires every frame.
+   *
+   * @param {string} key - e.g. ' ' for Space, 'Enter', 'e', etc.
+   * @returns {boolean}
+   */
+  wasJustPressed(key) {
+    return this._justPressed.has(key);
+  }
+
+  /**
+   * flushJustPressed()
+   *
+   * Clears the just-pressed set. Call once per game tick AFTER all systems
+   * have had a chance to query wasJustPressed(). This ensures every system
+   * sees the press exactly once per physical keypress.
+   */
+  flushJustPressed() {
+    this._justPressed.clear();
+  }
+
+  /**
+   * destroy()
+   * Remove event listeners. Call when tearing down the game.
    */
   destroy() {
     window.removeEventListener('keydown', this._onKeyDown);

@@ -35,8 +35,26 @@ export const ASSET_MANIFEST = {
   tileset:   'src/assets/Terrain/Tileset/Tilemap_color1.png',
 
   // Player sprite sheets
-  pawn_idle: 'src/assets/Units/Blue Units/Warrior/Warrior_Idle.png',
-  pawn_run:  'src/assets/Units/Blue Units/Warrior/Warrior_Run.png',
+  pawn_idle: 'src/assets/Units/Blue Units/Pawn/Pawn_Idle.png',
+  pawn_run:  'src/assets/Units/Blue Units/Pawn/Pawn_Run.png',
+
+  // Buildings — single static PNGs, no sprite sheet / no frames.
+  // Add further buildings here as the world grows.
+  house_AboutMe: 'src/assets/Buildings/Red Buildings/House1.png',
+  house_Experience: 'src/assets/Buildings/Red Buildings/Castle.png',
+
+  // NPC sprite sheets
+  // Key naming convention: npc_<unit>_<animation>
+  // Match these keys to the idleSprite / runSprite fields in NPCManager.js.
+  // All Tiny Swords units use 192×192 px per frame.
+  npc_warrior_idle: 'src/assets/Units/Red Units/Warrior/Warrior_Idle.png',
+  npc_warrior_run:  'src/assets/Units/Red Units/Warrior/Warrior_Run.png',
+
+  // Add more NPC sprites below as you define more characters, e.g.:
+  // npc_monk_idle:    'src/assets/Units/Blue Units/Monk/Idle.png',
+  // npc_monk_run:     'src/assets/Units/Blue Units/Monk/Run.png',
+  // npc_archer_idle:  'src/assets/Units/Yellow Units/Archer/Archer_Idle.png',
+  // npc_archer_run:   'src/assets/Units/Yellow Units/Archer/Archer_Run.png',
 };
 
 // ── Loader ─────────────────────────────────────────────────────────────────
