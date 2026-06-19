@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thornwick Village</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!--
+    type="module" gives us:
+      - Native ES module import/export (no bundler needed)
+      - Deferred execution (runs after HTML is parsed)
+      - Strict mode by default
+      - Each file gets its own scope (no global pollution)
+    Must be served over HTTP — open via VS Code Live Server,
+    `npx serve .`, or any static host. Cannot open as file://.
+  -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

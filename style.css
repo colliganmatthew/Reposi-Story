@@ -1,0 +1,33 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  /*
+    This colour matches the dark shadow/cliff colour baked into the
+    Tiny Swords tileset (#353D22 is derived from sampling the dark
+    pixels at tile edges). Transparent tile corners blend into it
+    naturally, producing the cliff-edge look without extra art.
+  */
+  background: #353D22;
+}
+
+canvas {
+  display: block;
+
+  /*
+    Pixel art must never be anti-aliased by the browser's CSS
+    scaling. These two properties cover all major browsers.
+  */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
