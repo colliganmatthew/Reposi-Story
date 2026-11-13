@@ -1,100 +1,60 @@
-# Thornwick Village
+# Colligan Isle
 
-A 2D top-down medieval RPG portfolio website built with the Tiny Swords asset pack.
+A small top-down RPG about Matthew Colligan's career. Explore an island town, chat with villagers who tell you about his work, and step inside buildings to read each chapter: About, Experience, Skills, Projects, Qualifications, Speaking, GitHub and Contact.
 
-## Project Structure
+It runs on its own as a web app, and it can be embedded in another React app as a component (it's embedded in Matthew's portfolio site).
 
-```
-thornwick/
-├── index.html              # Entry point — loads src/main.js as an ES module
-├── style.css               # Global reset + canvas pixel-art rendering rules
-├── README.md
-│
-├── assets/                 # ← Copy your Tiny Swords files here
-│   ├── tileset/
-│   │   └── Tilemap_color1.png
-│   └── units/
-│       └── blue-pawn/
-│           ├── Pawn_Idle.png
-│           └── Pawn_Run.png
-│
-└── src/                    # All game logic — one responsibility per file
-    ├── main.js             # Entry point: boots Game, handles top-level errors
-    ├── config.js           # Every magic number lives here (tile size, speed, etc.)
-    ├── assets.js           # Asset manifest (key → path) + loadAssets() loader
-    ├── TileMap.js          # Map layout logic + tile sprite-sheet source rects
-    ├── InputHandler.js     # Keyboard state → direction vector
-    ├── Player.js           # Player position, movement, animation state
-    ├── Camera.js           # Lerp-follow camera with world-bounds clamping
-    ├── Renderer.js         # Canvas drawing — the only file that touches ctx
-    └── Game.js             # Wires all systems, owns the rAF loop
-```
+## Play
 
-## Setup
+- **Move:** WASD or the arrow keys (on phones, the on-screen d-pad)
+- **Talk / go inside:** E, Space or Enter (on phones, the A button)
+- **Leave a building / close a conversation:** Esc
 
-### 1. Copy your assets
+## Run it
 
-From your **Tiny Swords (Free Pack)** folder, copy:
-
-| From (in the pack)                              | To (in this project)                        |
-|-------------------------------------------------|---------------------------------------------|
-| `Terrain/Tileset/Tilemap_color1.png`            | `assets/tileset/Tilemap_color1.png`         |
-| `Units/Blue Units/Pawn/Pawn_Idle.png`           | `assets/units/blue-pawn/Pawn_Idle.png`      |
-| `Units/Blue Units/Pawn/Pawn_Run.png`            | `assets/units/blue-pawn/Pawn_Run.png`       |
-
-### 2. Serve locally
-
-ES modules **cannot** be opened as `file://` URLs — the browser blocks them.
-You need a local HTTP server. The easiest options:
-
-**VS Code Live Server** (recommended)
-Install the [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer),
-right-click `index.html` → *Open with Live Server*.
-
-**Node (one-liner, no install)**
 ```bash
-npx serve .
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit tests (map reachability, villager routines, pathfinding, content)
+npm run build      # static site in dist/ — host it anywhere
 ```
 
-**Python**
-```bash
-python -m http.server 8080
+`vite.config.ts` uses a relative `base`, so the built `dist/` folder works from any path (e.g. GitHub Pages or a sub-folder).
+
+## Embed it
+
+```tsx
+import { IslandGame } from "colligan-isle";
+
+<div style={{ height: 600 }}>
+  <IslandGame
+    // Optional: your own text for the buildings and villagers (defaults to Matthew's)
+    content={myContent}
+    // Optional: adds an "Open the full page" button inside buildings
+    onOpenFull={(building) => openPage(building)}
+  />
+</div>
 ```
 
-Then open `http://localhost:<port>` in your browser.
+The game fills its parent element, so give the parent a height. All styles are scoped under `.island`.
 
-### 3. Controls
+## How it's built
 
-| Key         | Action |
-|-------------|--------|
-| WASD        | Move   |
-| Arrow keys  | Move   |
+| File | What it does |
+| --- | --- |
+| `src/world.ts` | The island map, buildings, decorations, work spots and villagers |
+| `src/jobs.ts` | Villager routines (walk, work, carry), written as generators |
+| `src/pathfinding.ts` | A* over a walkable grid, with path straightening |
+| `src/engine.ts` | Movement, collision, routines, arrows, effects and canvas drawing |
+| `src/IslandGame.tsx` | The React component: input, conversations, interiors, touch controls |
+| `src/content/` | What the villagers say (`dialogue.ts`) and what's inside the buildings (`interiors.json`) |
 
----
+Every villager's work animation only plays where it makes sense: the archer walks the island, then shoots at the range's targets; the woodcutter fells a tree (which regrows) and carries the logs to the woodpile; the miner swings at a gold rock and carries the gold to the castle store; the builder makes repairs around town; the monk heals whoever is nearby.
 
-## Architecture
+### Content
 
-Each source file has a single responsibility. When adding a new feature,
-the question is always "which file owns this?" — the answer should be unambiguous.
+`src/content/interiors.json` is generated from the portfolio site's data so both always agree. In the portfolio repository, run `npm run island:sync` after changing site content. If this package is used on its own, edit the JSON directly.
 
-| File            | Owns                                         | Knows about      |
-|-----------------|----------------------------------------------|------------------|
-| `config.js`     | All constants                                | Nothing          |
-| `assets.js`     | File paths, image loading                    | Nothing          |
-| `TileMap.js`    | Map layout, tile→spritesheet coordinates     | Nothing          |
-| `InputHandler`  | Keyboard events → direction vector           | Nothing          |
-| `Player.js`     | Position, velocity, animation frame          | config, derived  |
-| `Camera.js`     | Viewport position, worldToScreen()           | config, derived  |
-| `Renderer.js`   | Canvas drawing                               | All of the above |
-| `Game.js`       | System wiring, rAF loop                      | All modules      |
-| `main.js`       | Boot, top-level error handling               | Game             |
+## Credits
 
-## Deploying
-
-This project is plain HTML/CSS/JS with no build step.
-To deploy, copy the entire folder to any static host (GitHub Pages, Netlify, etc.).
-Assets travel with it — no CDN dependencies.
-
-If your host serves from a subdirectory (e.g. `yoursite.com/thornwick/`),
-all asset paths in `src/assets.js` are relative to `index.html` so they
-will resolve correctly without any changes.
+Art: [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords) (free pack) by Pixel Frog.

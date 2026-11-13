@@ -1,23 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thornwick Village</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <canvas id="gameCanvas"></canvas>
-
-  <!--
-    type="module" gives us:
-      - Native ES module import/export (no bundler needed)
-      - Deferred execution (runs after HTML is parsed)
-      - Strict mode by default
-      - Each file gets its own scope (no global pollution)
-    Must be served over HTTP — open via VS Code Live Server,
-    `npx serve .`, or any static host. Cannot open as file://.
-  -->
-  <script type="module" src="src/main.js"></script>
-</body>
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Colligan Isle</title>
+    <meta name="description" content="A small top-down RPG: explore an island town and learn about Matthew Colligan's career from its villagers." />
+    <meta name="theme-color" content="#47aba9" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
